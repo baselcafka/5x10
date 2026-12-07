@@ -1414,7 +1414,15 @@ function isCorrect(it,val){
  if(it.t==='scramble')return val!==null&&norm(val)===norm(it.n);
  return val===it._a;
 }
+var FNAME={DE:'ألمانيا',BR:'البرازيل',AR:'الأرجنتين',IT:'إيطاليا',FR:'فرنسا',UY:'أوروغواي',CI:'ساحل العاج',
+GH:'غانا',CM:'الكاميرون',ES:'إسبانيا',EG:'مصر',NG:'نيجيريا',SN:'السنغال',DZ:'الجزائر',ZM:'زامبيا',
+SD:'السودان',ZA:'جنوب أفريقيا',EN:'إنجلترا',PY:'باراغواي',CL:'تشيلي',ET:'إثيوبيا',MA:'المغرب',
+NL:'هولندا',PE:'بيرو',TN:'تونس',CO:'كولومبيا',PT:'البرتغال',DK:'الدنمارك',CD:'الكونغو الديمقراطية',
+ML:'مالي',HU:'المجر',SE:'السويد',MX:'المكسيك',GR:'اليونان',GN:'غينيا',HR:'كرواتيا',UG:'أوغندا',
+CZ:'التشيك',BE:'بلجيكا',BO:'بوليفيا',LY:'ليبيا',BF:'بوركينا فاسو'};
+function flagName(c){return FNAME[c]||c}
 function label(it){
+ if(it.t==='flag'){var v=it._o[it._a];return (Array.isArray(v)&&!v[1])?flagName(v[0]):(Array.isArray(v)?v[1]:v)}
  if(it.t==='hl')return it.a===0?it.l:it.r;
  if(it.t==='tf')return it.a?'صح':'غلط';
  if(it.t==='order')return it.o.join(' ← ');
