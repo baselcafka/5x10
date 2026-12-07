@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07130d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>5×10 — تحدي الكورة</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:#07130d;color:#eef5ee;
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+background:radial-gradient(120% 60% at 50% 0%,rgba(200,241,105,.09),rgba(7,19,13,0) 70%)}
+#app{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+.hud{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top))}
+.logo{font-weight:800;font-size:17px;letter-spacing:-.5px;color:#c8f169;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.logo b{color:#eef5ee}
+.hud .sp{flex:1}
+.pill{display:flex;align-items:center;gap:5px;background:#10251a;border:1px solid #1d3b29;border-radius:99px;padding:5px 11px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.pill i{font-style:normal;font-size:12px;color:#8fa79a;font-weight:600}
+.ico{width:34px;height:34px;border-radius:10px;background:#10251a;border:1px solid #1d3b29;color:#b9cbbd;display:flex;align-items:center;justify-content:center;font-size:15px;padding:0;cursor:pointer}
+.ico:active{background:#173425}
+main{flex:1;display:flex;flex-direction:column;padding:4px 12px calc(16px + env(safe-area-inset-bottom))}
+.scr{flex:1;display:flex;flex-direction:column;animation:fade .18s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.h1{font-size:26px;line-height:1.25;font-weight:800;margin:6px 0 4px}
+.h2{font-size:19px;font-weight:800;margin:0 0 8px}
+.mut{color:#8fa79a;font-size:14px}
+.tag{align-self:flex-start;font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;
+background:#16301f;color:#c8f169;border:1px solid #23482f;margin-bottom:10px}
+.qtext{font-size:21px;font-weight:800;line-height:1.45;margin:0 0 14px}
+.qtext.sm{font-size:18px}
+.card{background:#0d2016;border:1px solid #1a3424;border-radius:16px;padding:14px;margin-bottom:12px}
+.tbar{height:6px;border-radius:99px;background:#132a1d;overflow:hidden;margin:2px 0 14px}
+.tfill{height:100%;width:100%;border-radius:99px;background:linear-gradient(270deg,#c8f169,#66c94a);
+transform-origin:right center;transition:transform .12s linear}
+.tfill.low{background:linear-gradient(270deg,#ff9f43,#e05555)}
+.opt{display:block;width:100%;text-align:right;font:inherit;font-size:17px;font-weight:600;
+color:#eef5ee;background:#12281c;border:1px solid #1f3d2a;border-radius:14px;
+padding:14px 15px;min-height:56px;margin:0 0 9px;cursor:pointer;
+transition:background .12s,border-color .12s,transform .12s}
+.opt:active{transform:scale(.985)}
+.opt:disabled{opacity:1}
+.opt.sel{background:#1b3a28;border-color:#3f7d55}
+.opt.ok{background:#103a24;border-color:#35c47a;color:#b8ffd4}
+.opt.no{background:#3a1414;border-color:#c94a4a;color:#ffc9c9}
+.opt .n{display:inline-block;width:24px;height:24px;line-height:23px;text-align:center;border-radius:7px;
+background:#0a1a11;border:1px solid #24462f;font-size:13px;color:#9db8a5;margin-inline-end:9px;font-weight:700}
+.opt.ok .n{background:#0d2a1a;border-color:#35c47a;color:#b8ffd4}
+.opt.no .n{background:#2a0f0f;border-color:#c94a4a;color:#ffc9c9}
+.btn{display:block;width:100%;font:inherit;font-size:18px;font-weight:800;color:#07130d;
+background:#c8f169;border:0;border-radius:16px;padding:16px;min-height:58px;cursor:pointer;margin-top:auto}
+.btn:active{background:#b6e055}
+.btn.ghost{background:#12281c;color:#eef5ee;border:1px solid #24462f;margin-top:10px}
+.btn.ghost:active{background:#173425}
+.row{display:flex;gap:9px}
+.row>*{flex:1}
+.clue{display:flex;gap:10px;align-items:flex-start;background:#10251a;border:1px solid #1d3b29;
+border-radius:13px;padding:11px 13px;margin-bottom:8px;font-size:16px;animation:fade .2s ease-out}
+.clue b{color:#c8f169;font-size:13px;min-width:16px;padding-top:2px}
+.clue.hid{color:#5d7a67;font-size:14px;border-style:dashed}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:2px 0 4px}
+.path .cl{background:#16301f;border:1px solid #23482f;border-radius:10px;padding:7px 10px;font-size:14px;font-weight:700;color:#d8ecd9}
+.path .ar{color:#4e7a5d;font-size:13px}
+.emoji{font-size:44px;line-height:1.35;text-align:center;letter-spacing:6px;padding:6px 0;word-break:break-word}
+.hl{display:flex;gap:10px;margin-bottom:12px}
+.hl .side{flex:1;background:#12281c;border:1px solid #1f3d2a;border-radius:16px;padding:16px 10px;text-align:center;
+font-size:17px;font-weight:800;min-height:96px;display:flex;flex-direction:column;justify-content:center;gap:4px;cursor:pointer;transition:.12s}
+.hl .side:active{transform:scale(.97)}
+.hl .side.ok{background:#103a24;border-color:#35c47a}
+.hl .side.no{background:#3a1414;border-color:#c94a4a}
+.hl .vs{align-self:center;font-size:13px;font-weight:800;color:#8fa79a;padding:0 2px}
+.hl .side small{display:block;font-size:12px;color:#8fa79a;font-weight:600}
+.ord{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ord .it{display:flex;align-items:center;gap:10px;background:#12281c;border:1px solid #1f3d2a;border-radius:13px;
+padding:13px 14px;font-size:16px;font-weight:600;min-height:52px;cursor:pointer;transition:.12s}
+.ord .it:active{transform:scale(.985)}
+.ord .it.on{background:#1b3a28;border-color:#3f7d55}
+.ord .it .k{width:26px;height:26px;border-radius:8px;background:#0a1a11;border:1px solid #24462f;
+display:flex;align-items:center;justify-content:center;font-size:13px;color:#9db8a5;font-weight:800;flex:none}
+.ord .it.on .k{background:#c8f169;color:#07130d;border-color:#c8f169}
+.tiles{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:12px}
+.tiles .tl{min-width:44px;height:48px;padding:0 10px;border-radius:11px;background:#16301f;border:1px solid #23482f;
+color:#eef5ee;font-size:21px;font-weight:700;font-family:inherit;cursor:pointer;transition:.1s}
+.tiles .tl:active{transform:scale(.94)}
+.tiles .tl.used{opacity:.25;pointer-events:none}
+.slot{min-height:56px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;
+background:#0a1a11;border:1px dashed #24462f;border-radius:13px;padding:8px;margin-bottom:12px}
+.slot .ch{min-width:34px;height:38px;padding:0 8px;display:flex;align-items:center;justify-content:center;
+border-radius:9px;background:#1b3a28;border:1px solid #3f7d55;font-size:19px;font-weight:700}
+.slot .ph{color:#4e7a5d;font-size:14px}
+.fb{border-radius:13px;padding:11px 13px;font-size:15px;margin:2px 0 10px;animation:fade .18s ease-out}
+.fb.ok{background:#0d2a1a;border:1px solid #2b7d52;color:#b8ffd4}
+.fb.no{background:#2a1010;border:1px solid #8c3a3a;color:#ffd0d0}
+.fb b{display:block;font-size:15px;margin-bottom:2px}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.types .tp{background:#0d2016;border:1px solid #1a3424;border-radius:13px;padding:12px 10px;text-align:center;
+font-size:14px;font-weight:700;color:#d8ecd9;cursor:pointer;min-height:64px;display:flex;flex-direction:column;
+align-items:center;justify-content:center;gap:3px;transition:.12s}
+.types .tp:active{background:#16301f}
+.types .tp small{font-size:11px;color:#7f9c88;font-weight:600}
+.big{font-size:52px;font-weight:900;line-height:1;color:#c8f169;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0}
+.mid{text-align:center}
+.stars{font-size:26px;letter-spacing:4px;text-align:center;margin:6px 0 2px;color:#ffd166}
+.dots{display:flex;gap:4px;margin:6px 0 0}
+.dots i{flex:1;height:5px;border-radius:99px;background:#1a3424}
+.dots i.g{background:#c8f169}
+.dots i.r{background:#8c3a3a}
+.spin{display:inline-block;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(min-width:520px){.qtext{font-size:24px}.types{grid-template-columns:1fr 1fr 1fr}.emoji{font-size:56px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hud" id="hud"></div>
+  <main id="scr"></main>
+</div>
+<script type="application/json" id="bank">
+{"items":[{"t":"mcq","q":"مين أكتر لاعب كسب كرة ذهبية في التاريخ؟","o":["ليونيل ميسي","كريستيانو رونالدو","بيليه","مارادونا"],"a":0,"f":"ميسي 8 كرات ذهبية، ورونالدو 5."},{"t":"mcq","q":"البرازيل كسبت كأس العالم كام مرة؟","o":["5","4","6","3"],"a":0,"f":"1958، 1962، 1970، 1994، 2002."},{"t":"mcq","q":"مين كسب كأس العالم 2010؟","o":["إسبانيا","هولندا","ألمانيا","إيطاليا"],"a":0,"f":"إسبانيا كسبت هولندا 1-0 بهدف إنييستا في الوقت الإضافي."},{"t":"mcq","q":"أنهي نادي كسب دوري أبطال أوروبا أكتر من غيره؟","o":["ريال مدريد","ميلان","بايرن ميونخ","ليفربول"],"a":0,"f":"ريال مدريد 15 لقب، وبعده ميلان بـ7."},{"t":"mcq","q":"مين الهداف التاريخي لكأس العالم؟","o":["ميروسلاف كلوزه","رونالدو البرازيلي","جيرد مولر","ليونيل ميسي"],"a":0,"f":"كلوزه سجل 16 هدف في 4 نسخ."},{"t":"mcq","q":"كأس العالم 2022 اتعملت فين؟","o":["قطر","الإمارات","روسيا","البرازيل"],"a":0,"f":"أول مونديال في الشرق الأوسط، وكسبته الأرجنتين."},{"t":"mcq","q":"مين أكتر لاعب مصري سجل في تاريخ الدوري الإنجليزي؟","o":["محمد صلاح","حسام غالي","ميدو","عمرو زكي"],"a":0,"f":"صلاح أكتر مصري سجل في البريميرليج بفرق كبير عن اللي بعده."},{"t":"mcq","q":"أنهي نادي معروف في مصر بـ«القلعة البيضاء»؟","o":["الزمالك","الأهلي","الإسماعيلي","المصري"],"a":0,"f":"الزمالك هو القلعة البيضاء، والأهلي القلعة الحمراء."},{"t":"mcq","q":"مين درّب الأرجنتين في كأس العالم 2022؟","o":["ليونيل سكالوني","دييغو سيميوني","أليخاندرو سابيلا","خورخي سامباولي"],"a":0},{"t":"mcq","q":"مين كسب يورو 2020 اللي اتعمل سنة 2021؟","o":["إيطاليا","إنجلترا","إسبانيا","فرنسا"],"a":0,"f":"إيطاليا كسبت إنجلترا في النهائي بضربات الترجيح على ملعب ويمبلي."},{"t":"mcq","q":"أنهي نادي كسب الدوري المصري أكتر من غيره؟","o":["الأهلي","الزمالك","الإسماعيلي","الترسانة"],"a":0},{"t":"whoami","c":["أنا مصري.","لعبت في بازل وتشيلسي وروما.","كسبت الحذاء الذهبي للدوري الإنجليزي مع ليفربول."],"o":["محمد صلاح","محمد أبو تريكة","عمرو وردة","حسام حسن"],"a":0,"f":"صلاح انضم لليفربول 2017 وجاب 32 هدف في أول موسم."},{"t":"whoami","c":["أنا فرنسي وأصولي جزائرية.","سجلت هدفين في نهائي كأس العالم 1998.","درّبت ريال مدريد وكسبت دوري الأبطال 3 مرات ورا بعض."],"o":["زين الدين زيدان","تيري هنري","ديدييه ديشامب","باتريك فييرا"],"a":0},{"t":"whoami","c":["أنا حارس مرمى.","لعبت في بارما ويوفنتوس.","كسبت كأس العالم 2006 مع إيطاليا."],"o":["جيجي بوفون","إيكر كاسياس","مانويل نوير","بيتر تشيك"],"a":0},{"t":"whoami","c":["أنا ظهير أيمن برازيلي.","لعبت في روما وميلان.","رفعت كأس العالم 2002 ككابتن البرازيل."],"o":["كافو","روبرتو كارلوس","داني ألفيش","مايكون"],"a":0},{"t":"whoami","c":["أنا مدافع إسباني.","انتقلت من إشبيلية لريال مدريد.","سجلت هدف التعادل في الدقيقة 93 في نهائي 2014."],"o":["سيرجيو راموس","كارليس بويول","جيرارد بيكيه","فيرناندو هييرو"],"a":0,"f":"الهدف ده ودّى الماتش لوقت إضافي، وريال كسب 4-1."},{"t":"whoami","c":["أنا إسباني وقضيت مسيرتي كلها في نادي واحد.","كنت في وسط برشلونة مع تشافي.","سجلت هدف كأس العالم 2010 في النهائي."],"o":["أندريس إنييستا","تشافي","سيسك فابريغاس","دافيد سيلفا"],"a":0},{"t":"whoami","c":["أنا من كوت ديفوار.","لعبت في مارسيليا وبعدها تشيلسي.","سجلت هدف التعادل في نهائي دوري الأبطال 2012."],"o":["ديدييه دروجبا","صامويل إيتو","يايا توريه","إيمانويل أديبايور"],"a":0},{"t":"whoami","c":["أنا حارس مصري.","لعبت في الأهلي والزمالك والإسماعيلي.","كنت أكبر لاعب يشارك في كأس العالم في 2018."],"o":["عصام الحضري","أحمد شوبير","شريف إكرامي","محمد الشناوي"],"a":0,"f":"الحضري كان عنده 45 سنة في مونديال 2018."},{"t":"whoami","c":["أنا مصري.","بدأت في الترسانة وبعدها الأهلي.","لعبت فترة في بني ياس الإماراتي واعتزلت سنة 2013."],"o":["محمد أبو تريكة","محمد بركات","وائل جمعة","أحمد حسن"],"a":0},{"t":"whoami","c":["أنا ألماني.","لعبت في فيردر بريمن وبايرن ميونخ.","أنا الهداف التاريخي لكأس العالم."],"o":["ميروسلاف كلوزه","أوليفر كان","لوثار ماتيوس","بيرند شوستر"],"a":0},{"t":"career","c":["سبورتنغ لشبونة","مانشستر يونايتد","ريال مدريد","يوفنتوس","مانشستر يونايتد","النصر"],"o":["كريستيانو رونالدو","لويس ناني","برونو فيرنانديز","ريفالدو"],"a":0,"f":"رجع ليونايتد 2021، وبعدها راح النصر السعودي."},{"t":"career","c":["بازل","تشيلسي","فيورنتينا","روما","ليفربول"],"o":["محمد صلاح","ميدو","عمرو وردة","حسام غالي"],"a":0},{"t":"career","c":["كان","بوردو","يوفنتوس","ريال مدريد"],"o":["زين الدين زيدان","ليليان تورام","فابيان بارتيز","إيمانويل بيتيت"],"a":0},{"t":"career","c":["موناكو","يوفنتوس","آرسنال","برشلونة","نيويورك ريد بولز"],"o":["تيري هنري","دافيد تريزيغيه","نيكولا أنيلكا","سيلفان ويلتورد"],"a":0},{"t":"career","c":["جريميو","باريس سان جيرمان","برشلونة","ميلان"],"o":["رونالدينيو","ريفالدو","كاكا","روبينيو"],"a":0},{"t":"career","c":["مارسيليا","تشيلسي","شنغهاي شينهوا","جالطة سراي"],"o":["ديدييه دروجبا","صامويل إيتو","ديدييه زوكورا","سيدو كيتا"],"a":0},{"t":"career","c":["أرخنتينوس جونيورز","بوكا جونيورز","برشلونة","نابولي","إشبيلية"],"o":["مارادونا","ماريو كيمبس","خورخي فالدانو","كلوديو كانيجيا"],"a":0,"f":"مارادونا عمل مجد نابولي في التمانينات."},{"t":"career","c":["مالمو","أياكس","يوفنتوس","إنتر","برشلونة","ميلان"],"o":["زلاتان إبراهيموفيتش","ماريو بالوتيلي","أنطونيو كاسانو","روبن فان بيرسي"],"a":0},{"t":"career","c":["الترسانة","الأهلي","بني ياس"],"o":["محمد أبو تريكة","محمد بركات","أحمد حسن","حسام حسن"],"a":0},{"t":"career","c":["بارما","يوفنتوس","باريس سان جيرمان","يوفنتوس"],"o":["جيجي بوفون","إيكر كاسياس","روي باتريسيو","كريستيان أببياتي"],"a":0,"f":"بوفون قعد في يوفنتوس 17 سنة، وطلع باريس موسم واحد."},{"t":"emoji","e":"🔴🔵 🇦🇷 🔟","o":["ميسي","رونالدينيو","ريكيلمي","سواريز"],"a":0,"f":"برشلونة + الأرجنتين + رقم 10 = ميسي."},{"t":"emoji","e":"🇵🇹 7️⃣ 👑⚽️","o":["كريستيانو رونالدو","لويس فيغو","ناني","يوسيبيو"],"a":0},{"t":"emoji","e":"🇪🇬 🔴 1️⃣1️⃣","o":["محمد صلاح","محمد أبو تريكة","حسام حسن","محمد النني"],"a":0,"f":"صلاح لابس 11 في ليفربول."},{"t":"emoji","e":"🇮🇹 🧤 🏆2006","o":["جيجي بوفون","أوليفر كان","إيكر كاسياس","بيتر تشيك"],"a":0},{"t":"emoji","e":"🇫🇷 🔟 🏆1998","o":["زين الدين زيدان","تيري هنري","ديدييه ديشامب","ليليان تورام"],"a":0},{"t":"emoji","e":"🇨🇮 🐘 💙 🏆","o":["ديدييه دروجبا","صامويل إيتو","يايا توريه","جيرفينيو"],"a":0,"f":"الأفيال = كوت ديفوار، والأزرق = تشيلسي."},{"t":"emoji","e":"🦅 🔴 🏆🏆🏆🏆🏆","o":["الأهلي","الزمالك","الترجي","الوداد"],"a":0},{"t":"emoji","e":"😈 🔴","o":["مانشستر يونايتد","ليفربول","آرسنال","ميلان"],"a":0,"f":"الشياطين الحمر."},{"t":"emoji","e":"🦁 🔵","o":["تشيلسي","مانشستر سيتي","إيفرتون","توتنهام"],"a":0},{"t":"emoji","e":"🔫 🔴⚪️","o":["آرسنال","ليفربول","نيوكاسل","أستون فيلا"],"a":0,"f":"المدفعجية."},{"t":"emoji","e":"⚫🔴 👹","o":["ميلان","يوفنتوس","إنتر","روما"],"a":0},{"t":"emoji","e":"🏰 ⚪️ 🔴","o":["الزمالك","الأهلي","الإسماعيلي","بيراميدز"],"a":0},{"t":"hl","m":"كؤوس العالم","l":"البرازيل","r":"ألمانيا","a":0,"f":"البرازيل 5، ألمانيا 4."},{"t":"hl","m":"كرات ذهبية","l":"ميسي","r":"كريستيانو رونالدو","a":0,"f":"ميسي 8، رونالدو 5."},{"t":"hl","m":"ألقاب دوري الأبطال","l":"ريال مدريد","r":"ميلان","a":0,"f":"ريال 15، ميلان 7."},{"t":"hl","m":"كأس أمم أفريقيا","l":"مصر","r":"الكاميرون","a":0,"f":"مصر 7، الكاميرون 5."},{"t":"hl","m":"الدوري المصري","l":"الأهلي","r":"الزمالك","a":0},{"t":"hl","m":"أهداف في البريميرليج","l":"محمد صلاح","r":"دروجبا","a":0,"f":"صلاح عدّى 150 هدف في البريميرليج، دروجبا 104."},{"t":"hl","m":"أهداف في نسخة واحدة من المونديال","l":"رونالدو 2002","r":"ميسي 2022","a":0,"f":"رونالدو 8، ميسي 7."},{"t":"hl","m":"دوري الأبطال كمدرب","l":"زيدان","r":"مورينيو","a":0,"f":"زيدان 3، مورينيو 2."},{"t":"hl","m":"ألقاب الدوري الإنجليزي","l":"آرسنال","r":"مانشستر سيتي","a":0,"f":"آرسنال 13، سيتي 8 لحد 2024."},{"t":"hl","m":"كرات ذهبية","l":"رونالدو البرازيلي","r":"رونالدينيو","a":0,"f":"رونالدو 2، رونالدينيو 1."},{"t":"hl","m":"كأس أمم أفريقيا","l":"مصر","r":"نيجيريا","a":0,"f":"مصر 7، نيجيريا 3."},{"t":"hl","m":"كؤوس أوروبا","l":"ريال مدريد","r":"بايرن ميونخ","a":0,"f":"ريال 15، بايرن 6."},{"t":"order","q":"رتّب كؤوس العالم دي من الأقدم للأحدث","o":["1986 — الأرجنتين","1998 — فرنسا","2006 — إيطاليا","2014 — ألمانيا"],"a":[0,1,2,3],"s":30},{"t":"order","q":"رتّب الأحداث دي من الأقدم للأحدث","o":["ميسي أول كرة ذهبية (2009)","إسبانيا كأس العالم (2010)","تشيلسي دوري الأبطال (2012)","ألمانيا كأس العالم (2014)"],"a":[0,1,2,3],"s":30},{"t":"order","q":"رتّب محطات رونالدو","o":["مانشستر يونايتد (2003)","ريال مدريد (2009)","يوفنتوس (2018)","النصر (2023)"],"a":[0,1,2,3],"s":30},{"t":"order","q":"رتّب كؤوس أمم أفريقيا اللي كسبتها مصر","o":["1998","2006","2008","2010"],"a":[0,1,2,3],"s":25},{"t":"order","q":"رتّب محطات زيدان","o":["كأس العالم (1998)","انتقال لريال مدريد (2001)","آخر نهائي مونديال (2006)","تدريب ريال مدريد (2016)"],"a":[0,1,2,3],"s":30},{"t":"order","q":"رتّب نهائيات دوري الأبطال دي","o":["ليفربول × ميلان (2005)","برشلونة × يونايتد (2009)","تشيلسي × بايرن (2012)","ريال مدريد × أتلتيكو (2014)"],"a":[0,1,2,3],"s":30},{"t":"order","q":"رتّب محطات صلاح","o":["بازل (2012)","تشيلسي (2014)","روما (2015)","ليفربول (2017)"],"a":[0,1,2,3],"s":30},{"t":"order","q":"رتّب ألقاب دوري الأبطال دي","o":["أياكس (1995)","ريال مدريد (2002)","ميلان (2007)","تشيلسي (2012)"],"a":[0,1,2,3],"s":30},{"t":"odd","q":"مين مش من برشلونة؟","o":["ميسي","تشافي","إنييستا","سيرجيو راموس"],"a":3},{"t":"odd","q":"مين مش لعب في تشيلسي؟","o":["صلاح","دروجبا","صامويل إيتو","تيري هنري"],"a":3,"f":"صلاح ودروجبا وإيتو لعبوا في تشيلسي، هنري لأ."},{"t":"odd","q":"مين مش لعب في يوفنتوس؟","o":["كريستيانو رونالدو","إبراهيموفيتش","بوغبا","كاكا"],"a":3},{"t":"odd","q":"مين مش نادي مصري؟","o":["الأهلي","الزمالك","الإسماعيلي","الترجي"],"a":3,"f":"الترجي تونسي."},{"t":"odd","q":"مين مش حارس مرمى؟","o":["بوفون","كاسياس","نوير","سيرجيو راموس"],"a":3},{"t":"odd","q":"مين مش من أمريكا الجنوبية؟","o":["البرازيل","الأرجنتين","أوروغواي","إسبانيا"],"a":3},{"t":"odd","q":"مين مش برازيلي؟","o":["رونالدينيو","كاكا","ريفالدو","زيدان"],"a":3},{"t":"odd","q":"مين مش نادي إنجليزي؟","o":["مانشستر يونايتد","ليفربول","آرسنال","ريال مدريد"],"a":3},{"t":"odd","q":"مين مش كسب كرة ذهبية؟","o":["ميسي","كريستيانو رونالدو","زيدان","دروجبا"],"a":3},{"t":"link","q":"إيه اللي بيجمع دول؟","i":["صلاح","دروجبا","إيتو","هيغواين"],"o":["كلهم لعبوا في تشيلسي","كلهم لعبوا في ريال مدريد","كلهم من كوت ديفوار","كلهم كسبوا دوري الأبطال"],"a":0},{"t":"link","q":"إيه اللي بيجمع دول؟","i":["هنري","إيتو","إبراهيموفيتش","سواريز"],"o":["كلهم لعبوا في برشلونة","كلهم لعبوا في آرسنال","كلهم من أفريقيا","كلهم كسبوا كرة ذهبية"],"a":0},{"t":"link","q":"إيه اللي بيجمع دول؟","i":["بيرلو","بوغبا","هيغواين","ديبالا"],"o":["كلهم لعبوا في يوفنتوس","كلهم إيطاليين","كلهم لعبوا في ميلان","كلهم حراس"],"a":0},{"t":"link","q":"إيه اللي بيجمع دول؟","i":["رونالدو","إبراهيموفيتش","سنايدر","فييرا"],"o":["كلهم لعبوا في إنتر","كلهم لعبوا في ميلان","كلهم برازيليين","كلهم درّبوا بعد كده"],"a":0},{"t":"link","q":"إيه اللي بيجمع دول؟","i":["ميسي","كريستيانو رونالدو","زيدان","رونالدينيو"],"o":["كلهم كسبوا كرة ذهبية","كلهم لعبوا في إنجلترا","كلهم من أمريكا الجنوبية","كلهم كسبوا دوري الأبطال 3 مرات"],"a":0},{"t":"link","q":"إيه اللي بيجمع دول؟","i":["أبو تريكة","الحضري","وائل جمعة","محمد بركات"],"o":["كلهم لعبوا في الأهلي","كلهم حراس","كلهم لعبوا في الزمالك","كلهم من الإسكندرية"],"a":0},{"t":"link","q":"إيه اللي بيجمع دول؟","i":["إنجلترا","إسبانيا","فرنسا","إيطاليا"],"o":["كلهم كسبوا كأس العالم","كلهم خسروا نهائي كأس العالم","كلهم كسبوا كوبا أمريكا","كلهم عندهم نفس عدد الألقاب"],"a":0},{"t":"link","q":"إيه اللي بيجمع دول؟","i":["راموس","كاسياس","بويول","إنييستا"],"o":["كلهم كسبوا كأس العالم 2010","كلهم لعبوا في ريال مدريد","كلهم حراس","كلهم لعبوا في إنجلترا"],"a":0},{"t":"scramble","n":"صلاح","h":"مصر وليفربول","s":30},{"t":"scramble","n":"ميسي","h":"برشلونة والأرجنتين","s":25},{"t":"scramble","n":"زيدان","h":"فرنسا وريال مدريد","s":25},{"t":"scramble","n":"بوفون","h":"حارس إيطاليا ويوفنتوس","s":25},{"t":"scramble","n":"دروجبا","h":"كوت ديفوار وتشيلسي","s":30},{"t":"scramble","n":"كافو","h":"ظهير برازيلي كسب المونديال","s":25},{"t":"scramble","n":"توتي","h":"قضى مسيرته في روما","s":25},{"t":"scramble","n":"إيتو","h":"الكاميرون وبرشلونة","s":25},{"t":"scramble","n":"هنري","h":"فرنسا وآرسنال","s":25},{"t":"scramble","n":"مارادونا","h":"الأرجنتين ونابولي","s":35},{"t":"scramble","n":"رونالدينيو","h":"برازيلي لعب في برشلونة وميلان","s":40},{"t":"scramble","n":"بيكهام","h":"إنجلترا ومانشستر يونايتد","s":30},{"t":"score","q":"نهائي كأس العالم 2022: الأرجنتين × فرنسا؟","o":["3-3 والأرجنتين كسبت بالترجيح 4-2","2-1 للأرجنتين","4-2 للأرجنتين","1-1 وفرنسا كسبت بالترجيح"],"a":0,"f":"ماتش جنوني: 2-0 للأرجنتين، فرنسا عادلت في دقيقتين، وبعدها الترجيح."},{"t":"score","q":"نهائي كأس العالم 2018: فرنسا × كرواتيا؟","o":["4-2","2-1","3-0","1-0"],"a":0},{"t":"score","q":"نهائي كأس العالم 2014: ألمانيا × الأرجنتين؟","o":["1-0 بعد وقت إضافي","2-1","0-0 وألمانيا بالترجيح","3-1"],"a":0,"f":"هدف غوتزه في الدقيقة 113."},{"t":"score","q":"نهائي دوري الأبطال 2005: ليفربول × ميلان؟","o":["3-3 وليفربول كسب بالترجيح","2-1 لليفربول","4-1 لميلان","1-0 لليفربول"],"a":0,"f":"ليلة إستنبول: ميلان كان متقدم 3-0 في الشوط الأول."},{"t":"score","q":"نهائي دوري الأبطال 1999: مانشستر يونايتد × بايرن؟","o":["2-1","1-0","3-1","2-2 ويونايتد بالترجيح"],"a":0,"f":"هدفين في الوقت بدل الضائع."},{"t":"score","q":"نهائي كأس العالم 2006: إيطاليا × فرنسا؟","o":["1-1 وإيطاليا كسبت 5-3 بالترجيح","2-0 لإيطاليا","1-0 لفرنسا","0-0 وفرنسا كسبت بالترجيح"],"a":0},{"t":"score","q":"نهائي كأس العالم 2010: إسبانيا × هولندا؟","o":["1-0 بعد وقت إضافي","2-1","0-0 وإسبانيا بالترجيح","3-0"],"a":0},{"t":"score","q":"نهائي دوري الأبطال 2021: تشيلسي × مانشستر سيتي؟","o":["1-0","2-1","0-0 وتشيلسي بالترجيح","1-1"],"a":0,"f":"هدف هافيرتز."},{"t":"score","q":"نهائي دوري الأبطال 2018: ريال مدريد × ليفربول؟","o":["3-1","2-1","1-0","2-2"],"a":0,"f":"دخل بيل بديل وسجل هدف مقصية."},{"t":"score","q":"نهائي كأس العالم 1986: الأرجنتين × ألمانيا الغربية؟","o":["3-2","2-1","1-0","4-1"],"a":0,"f":"مونديال مارادونا."},{"t":"tf","q":"مصر كسبت كأس أمم أفريقيا 7 مرات.","a":true,"f":"آخرها 2010."},{"t":"tf","q":"البرازيل كسبت كأس العالم 6 مرات.","a":false,"f":"5 مرات."},{"t":"tf","q":"صلاح لعب في تشيلسي قبل ليفربول.","a":true},{"t":"tf","q":"زيدان كسب كأس العالم كلاعب وكمدرب.","a":false,"f":"كسبها لاعب 1998، وخسر النهائي كمدرب 2006."},{"t":"tf","q":"الأهلي أكتر فريق مصري كسب الدوري.","a":true},{"t":"tf","q":"رونالدو البرازيلي كسب كرة ذهبية 3 مرات.","a":false,"f":"مرتين: 1997 و2002."},{"t":"tf","q":"الحضري أكبر لاعب شارك في كأس العالم.","a":true,"f":"2018 وكان عنده 45 سنة."},{"t":"tf","q":"إنييستا سجل هدف فوز إسبانيا في نهائي 2010.","a":true},{"t":"tf","q":"دروجبا كسب دوري الأبطال مع تشيلسي سنة 2012.","a":true},{"t":"tf","q":"ميسي كسب كأس العالم مع الأرجنتين سنة 2018.","a":false,"f":"2022، مش 2018."},{"t":"tf","q":"مصر وصلت لكأس العالم 2018 في روسيا.","a":true}]}
+</script>
+<script>
+(function(){
+"use strict";
+var DATA=JSON.parse(document.getElementById("bank").textContent);
+var ITEMS=DATA.items;
+var TYPES={
+mcq:["سؤال كورة","اختيار من متعدد"],
+whoami:["مين أنا؟","تلميحات ورا بعض"],
+career:["المسيرة","الأندية بالترتيب"],
+emoji:["إيموجي","خمّن من الرموز"],
+hl:["أعلى ولا أقل","مين عنده أكتر"],
+order:["الترتيب","رتّب من الأقدم"],
+odd:["الدخيل","الدخيل بينهم"],
+link:["الوصلة","إيه اللي بيجمعهم"],
+scramble:["كلمة مبعترة","رتّب الحروف"],
+score:["النتيجة","نتيجة النهائي"],
+tf:["صح ولا غلط","قرر بسرعة"]
+};
+var ORDER=["mcq","whoami","career","emoji","hl","order","odd","link","scramble","score","tf"];
+var CFG={rounds:5,per:10,secs:10};
+var CHOICE={mcq:1,whoami:1,career:1,emoji:1,odd:1,link:1,score:1};
+var scr=document.getElementById("scr"),hud=document.getElementById("hud");
+var S={};
+var LS={
+ get:function(k,d){try{var v=localStorage.getItem("x10."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+ set:function(k,v){try{localStorage.setItem("x10."+k,JSON.stringify(v))}catch(e){}}
+};
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function norm(s){return String(s).replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g,"").trim()}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function byType(t){return ITEMS.filter(function(x){return x.t===t})}
+function setHud(html){hud.innerHTML=html}
+function screen(html){scr.innerHTML='<div class="scr">'+html+'</div>';return scr.firstElementChild}
+
+function home(){
+ S={mode:null};stopTimer();
+ CFG.timer=LS.get("timer",false);
+ var best=LS.get("best",0);
+ setHud('<div class="logo">5×<b>10</b></div><div class="sp"></div>'+
+   '<div class="pill"><i>أحسن نتيجة</i>'+best+'</div>');
+ var g='';
+ ORDER.forEach(function(t){
+   g+='<div class="tp" data-t="'+t+'">'+TYPES[t][0]+'<small>'+TYPES[t][1]+' · '+byType(t).length+'</small></div>';
+ });
+ screen(
+ '<div class="mid" style="margin-top:6px">'+
+   '<div style="font-size:46px;line-height:1.1">⚽</div>'+
+   '<div class="h1">تحدي الكورة</div>'+
+   '<div class="mut">'+CFG.rounds+' جولات × '+CFG.per+' أسئلة · '+ORDER.length+' نوع تحدي مختلف</div>'+
+ '</div>'+
+ '<button class="btn" id="go" style="margin-top:16px">ابدأ البطولة</button>'+
+ '<button class="btn ghost" id="howto">إزاي بتتلعب؟</button>'+
+ '<div class="h2" style="margin:18px 0 8px">أو العب نوع واحد</div>'+
+ '<div class="types" id="types">'+g+'</div>'+
+ '<button class="btn ghost" id="tgl" style="margin-top:2px">الوقت: '+(CFG.timer?'مفتوح':'مقفول')+'</button>'+
+ '<div class="mut mid" style="margin-top:auto;padding-top:10px">الأسئلة كلها عن كورة حقيقية: لاعبين وأندية ونتايج.</div>'
+ );
+ document.getElementById("go").onclick=function(){startChamp()};
+ document.getElementById("howto").onclick=howto;
+ var tps=document.querySelectorAll(".tp");
+ for(var i=0;i<tps.length;i++){tps[i].onclick=function(){startDrill(this.getAttribute("data-t"))}}
+ document.getElementById("tgl").onclick=function(){CFG.timer=!CFG.timer;LS.set("timer",CFG.timer);home()};
+}
+
+function howto(){
+ setHud('<div class="logo">5×<b>10</b></div><div class="sp"></div><button class="ico" id="bk">✕</button>');
+ screen('<div class="h1">إزاي بتتلعب؟</div>'+
+ '<div class="card"><b>1. '+ORDER.length+' أنواع تحدي</b><div class="mut">سؤال عادي، مين أنا، المسيرة، إيموجي، أعلى ولا أقل، ترتيب، الدخيل، الوصلة، كلمة مبعترة، النتيجة، وصح ولا غلط.</div></div>'+
+ '<div class="card"><b>2. الوقت بيجيب نقط زيادة</b><div class="mut">كل سؤال 10 ثواني. كل ما تجاوب أسرع، النقطة تزيد. تقدر تقفل الوقت من الزرار اللي فوق.</div></div>'+
+ '<div class="card"><b>3. السلاسل</b><div class="mut">كل إجابة صح ورا التانية بتزود نقطة زيادة، لحد 5.</div></div>'+
+ '<div class="card"><b>4. النهاية</b><div class="mut">'+CFG.rounds+' جولات × '+CFG.per+' أسئلة = '+(CFG.rounds*CFG.per)+' سؤال. أعلى نتيجة 1000.</div></div>'+
+ '<button class="btn" id="bk2">رجع</button>');
+ document.getElementById("bk").onclick=home;document.getElementById("bk2").onclick=home;
+}
+
+function buildSet(n,mode){
+ var pool=shuffle(ITEMS.map(function(x,i){return i}));
+ var picked=[],used={},need=n;
+ var guard=0;
+ while(picked.length<n&&guard<400){
+  guard++;
+  var ts=shuffle(ORDER.slice());
+  for(var k=0;k<ts.length&&picked.length<n;k++){
+   var cand=pool.filter(function(i){return ITEMS[i].t===ts[k]&&!used[i]});
+   if(!cand.length)continue;
+   var pick=cand[Math.floor(Math.random()*Math.min(cand.length,3))];
+   used[pick]=1;picked.push(pick);
+  }
+ }
+ return picked.map(function(i){return ITEMS[i]});
+}
+
+function startChamp(){
+ var qs=buildSet(CFG.rounds*CFG.per,"champ");
+ S={mode:"champ",qs:qs,i:0,round:0,score:0,streak:0,right:0,perRound:[],roundScore:0,dots:[],t0:0};
+ S.items=qs.slice(0,CFG.per);
+ nextQ();
+}
+
+function startDrill(t){
+ var list=shuffle(byType(t));
+ S={mode:"drill",type:t,qs:list,i:0,round:0,score:0,streak:0,right:0,perRound:[],roundScore:0,dots:[],items:list};
+ nextQ();
+}
+window.addEventListener("DOMContentLoaded",home);
+var tId=null,tMax=10,tLeft=10;
+function stopTimer(){if(tId){clearInterval(tId);tId=null}}
+function drawBar(){
+ var bar=document.getElementById("tfill");if(!bar)return;
+ var f=Math.max(0,tLeft/tMax);
+ bar.style.transform="scaleX("+f+")";
+ bar.className=(f<0.3?"tfill low":"tfill");
+}
+function tick(){
+ tLeft-=0.1;
+ if(tLeft<=0){tLeft=0;drawBar();stopTimer();judge(null);return}
+ drawBar();
+}
+function startTimer(sec){
+ stopTimer();tMax=sec;tLeft=sec;
+ if(!CFG.timer)return;
+ drawBar();tId=setInterval(tick,100);
+}
+function hudPlay(){
+ var label=S.mode==="champ"?("جولة "+(S.round+1)+"/"+CFG.rounds):TYPES[S.type][0];
+ setHud('<div class="logo">5×<b>10</b></div><div class="sp"></div>'+
+  '<div class="pill">'+label+'</div>'+
+  '<div class="pill"><i>'+(S.i+1)+"/"+S.items.length+'</i></div>'+
+  '<div class="pill">'+S.score+'</div>'+
+  '<button class="ico" id="qx">✕</button>');
+ document.getElementById("qx").onclick=quit;
+}
+function quit(){
+ stopTimer();
+ var ov=document.createElement("div");
+ ov.style.cssText="position:fixed;inset:0;background:rgba(4,10,7,.9);z-index:50;display:flex;flex-direction:column;justify-content:center;padding:24px;gap:10px";
+ ov.innerHTML='<div class="h2" style="text-align:center">تسيب البطولة؟</div><div class="mut" style="text-align:center;margin-bottom:6px">نتيجتك '+S.score+'</div>'+
+  '<button class="btn" id="qy">أيوه، اخرج</button><button class="btn ghost" id="qn">كمّل</button>';
+ document.body.appendChild(ov);
+ document.getElementById("qy").onclick=function(){document.body.removeChild(ov);home()};
+ document.getElementById("qn").onclick=function(){
+  document.body.removeChild(ov);
+  if(!S.answered)tId=setInterval(tick,100);
+ };
+}
+function nextQ(){
+ stopTimer();
+ if(S.i>=S.items.length){endRound();return}
+ S.cur=prep(S.items[S.i]);
+ S.answered=false;S.clues=1;S.pick=[];S.typed=[];
+ render();
+}
+function render(){
+ hudPlay();
+ var it=S.cur,sec=it.s||CFG.secs;
+ scr.innerHTML='<div class="scr">'+
+  (CFG.timer?'<div class="tbar"><div class="tfill" id="tfill"></div></div>':'<div style="height:8px"></div>')+
+  '<div class="tag">'+TYPES[it.t][0]+'</div>'+
+  bodyFor(it)+
+  '<div id="fb"></div><div id="act"></div></div>';
+ bind(it);
+ startTimer(sec);
+}
+function points(it){
+ var base=10;
+ if(it.t==="whoami")base=Math.max(4,10-(S.clues-1)*3);
+ var tb=CFG.timer?Math.round(5*Math.max(0,tLeft)/tMax):0;
+ return base+tb+Math.min(S.streak,5);
+}
+function isCorrect(it,val){
+ if(it.t==="hl"||it.t==="tf")return val===it.a;
+ if(it.t==="order")return !!val&&val.join("|")===it.o.join("|");
+ if(it.t==="scramble")return val!==null&&norm(val)===norm(it.n);
+ return val===it._a;
+}
+function label(it){
+ if(it.t==="hl")return it.a===0?it.l:it.r;
+ if(it.t==="tf")return it.a?"صح":"غلط";
+ if(it.t==="order")return it.o.join(" ← ");
+ if(it.t==="scramble")return it.n;
+ return it._o[it._a];
+}
+var seq=0;
+function judge(val){
+ if(S.answered)return;
+ S.answered=true;stopTimer();
+ var it=S.cur,ok=isCorrect(it,val),pts=0;
+ if(ok){pts=points(it);S.score+=pts;S.streak++;S.right++}else{S.streak=0}
+ S.roundScore+=pts;S.dots.push(ok);
+ markChoice(it,val,ok);
+ var fb=document.getElementById("fb"),act=document.getElementById("act");
+ if(!fb)return;
+ fb.innerHTML='<div class="fb '+(ok?"ok":"no")+'"><b>'+(ok?("صح +"+pts):"غلط")+'</b>'+
+  (ok?(it.f?esc(it.f):""):("الإجابة: "+esc(label(it))+(it.f?" — "+esc(it.f):"")))+'</div>';
+ if(ok){
+  var my=++seq;
+  setTimeout(function(){
+   if(my===seq&&S.answered&&!document.getElementById("nx"))advance();
+  },1500);
+ }else{
+  act.innerHTML='<button class="btn" id="nx">التالي</button>';
+  document.getElementById("nx").onclick=advance;
+ }
+}
+function advance(){
+ if(!S.answered)return;
+ seq++;S.i++;
+ nextQ();
+}
+function endRound(){
+ stopTimer();
+ if(S.mode==="drill"||S.round>=CFG.rounds-1)return finalScreen();
+ S.round++;
+ S.items=S.qs.slice(S.round*CFG.per,(S.round+1)*CFG.per);
+ S.i=0;S.roundScore=0;S.dots=[];
+ setHud('<div class="logo">5×<b>10</b></div><div class="sp"></div><div class="pill">'+S.score+'</div>');
+ screen('<div class="mid" style="margin-top:24px">'+
+  '<div style="font-size:40px">🏁</div>'+
+  '<div class="h1">خلصت الجولة '+S.round+'</div>'+
+  '<div class="big">'+S.score+'</div>'+
+  '<div class="mut">نقطك لحد دلوقتي من 1000</div></div>'+
+  '<button class="btn" id="nxr" style="margin-top:22px">الجولة '+(S.round+1)+'</button>');
+ document.getElementById("nxr").onclick=nextQ;
+}
+function stars(p){return p>=85?5:p>=70?4:p>=55?3:p>=35?2:1}
+function finalScreen(){
+ stopTimer();
+ var total=S.mode==="champ"?CFG.rounds*CFG.per:S.items.length;
+ var max=total*(CFG.timer?20:15);
+ var pct=Math.round(100*S.score/max);
+ var best=LS.get("best",0);
+ if(S.score>best){LS.set("best",S.score);best=S.score}
+ var n=stars(pct),st="";
+ for(var i=0;i<5;i++)st+=(i<n?"★":"☆");
+ var msg=pct>=85?"أسطورة كورة":pct>=70?"محترف":pct>=55?"كويس":"محتاج تمرين";
+ setHud('<div class="logo">5×<b>10</b></div><div class="sp"></div><div class="pill"><i>أحسن</i>'+best+'</div>');
+ screen('<div class="mid" style="margin-top:8px">'+
+  '<div class="stars">'+st+'</div>'+
+  '<div class="h1">'+msg+'</div>'+
+  '<div class="big">'+S.score+'</div>'+
+  '<div class="mut">من '+max+' · '+S.right+' إجابة صح من '+total+'</div></div>'+
+  '<div class="card" style="margin-top:14px"><b>أحسن نتيجة ليك</b><div class="mut">'+best+' نقطة</div></div>'+
+  '<button class="btn" id="again">العب تاني</button>'+
+  '<button class="btn ghost" id="menu">القائمة</button>');
+ var m=S.mode,t=S.type;
+ document.getElementById("again").onclick=function(){m==="drill"?startDrill(t):startChamp()};
+ document.getElementById("menu").onclick=home;
+}
+function prep(src){
+ var it={};for(var k in src)it[k]=src[k];
+ if(CHOICE[it.t]){
+  var idx=it.o.map(function(_,i){return i});
+  shuffle(idx);
+  it._o=idx.map(function(i){return it.o[i]});
+  it._a=idx.indexOf(it.a);
+ }else if(it.t==="order"){
+  var sh=it.o.slice(),g=0;
+  do{shuffle(sh);g++}while(g<6&&sh.join("|")===it.o.join("|"));
+  it._o=sh;
+ }else if(it.t==="hl"&&Math.random()<0.5){
+  it.l=src.r;it.r=src.l;it.a=src.a===0?1:0;
+ }
+ return it;
+}
+function opts(list){
+ var h="";
+ list.forEach(function(t,i){
+  h+='<button class="opt" data-k="'+i+'"><span class="n">'+(i+1)+'</span>'+esc(t)+'</button>';
+ });
+ return h;
+}
+function chip(t){return '<span class="cl">'+esc(t)+'</span>'}
+function cluesInner(it){
+ var h="";
+ it.c.forEach(function(t,i){
+  h+=(i<S.clues)?('<div class="clue"><b>'+(i+1)+'</b><span>'+esc(t)+'</span></div>'):'<div class="clue hid">تلميح مخفي</div>';
+ });
+ if(S.clues<it.c.length)h+='<button class="btn ghost" id="more" style="margin:0 0 12px">كشف تلميح تاني (-3 نقط)</button>';
+ return h;
+}
+function bodyFor(it){
+ var h="";
+ if(it.t==="mcq"||it.t==="score"||it.t==="odd"){
+  h='<div class="qtext">'+esc(it.q)+'</div>'+opts(it._o);
+ }else if(it.t==="whoami"){
+  h='<div id="cluebox">'+cluesInner(it)+'</div><div class="qtext sm">مين أنا؟</div>'+opts(it._o);
+ }else if(it.t==="career"){
+  h='<div class="qtext sm">مين صاحب المسيرة دي؟</div><div class="card"><div class="path">'+
+    it.c.map(function(c,i){return (i?'<span class="ar">←</span>':'')+chip(c)}).join("")+'</div></div>'+opts(it._o);
+ }else if(it.t==="emoji"){
+  h='<div class="card"><div class="emoji">'+it.e+'</div></div><div class="qtext sm">مين ده؟</div>'+opts(it._o);
+ }else if(it.t==="hl"){
+  h='<div class="qtext sm">مين عنده أكتر: '+esc(it.m)+'؟</div>'+
+    '<div class="hl"><button class="side" data-k="0">'+esc(it.l)+'</button><div class="vs">ولا</div><button class="side" data-k="1">'+esc(it.r)+'</button></div>';
+ }else if(it.t==="order"){
+  h='<div class="qtext sm">'+esc(it.q)+'</div><div class="mut" style="margin-bottom:10px">دوس على كل واحد بالترتيب الصح.</div><div class="ord" id="ord">';
+  it._o.forEach(function(t,i){
+   h+='<div class="it" data-k="'+i+'"><span class="k"></span><span>'+esc(t)+'</span></div>';
+  });
+  h+='</div>';
+ }else if(it.t==="link"){
+  h='<div class="card"><div class="path">'+it.i.map(chip).join("")+'</div></div><div class="qtext sm">إيه اللي بيجمعهم كلهم؟</div>'+opts(it._o);
+ }else if(it.t==="scramble"){
+  var ls=it.n.split(""),g=0;
+  do{shuffle(ls);g++}while(g<6&&ls.join("")===it.n);
+  S.letters=ls;
+  h='<div class="mut" style="margin-bottom:10px">تلميح: '+esc(it.h)+'</div><div class="slot" id="slot"><span class="ph">دوس على الحروف تحت</span></div><div class="tiles" id="tiles">';
+  S.letters.forEach(function(ch,i){
+   h+='<button class="tl" data-k="'+i+'">'+esc(ch===" "?"␣":ch)+'</button>';
+  });
+  h+='</div>';
+ }else if(it.t==="tf"){
+  h='<div class="qtext">'+esc(it.q)+'</div><button class="opt tfbtn" data-v="1" style="text-align:center;font-size:19px">صح</button><button class="opt tfbtn" data-v="0" style="text-align:center;font-size:19px">غلط</button>';
+ }
+ return h;
+}
+function paintSlot(){
+ var slot=document.getElementById("slot");if(!slot)return;
+ if(!S.typed.length){slot.innerHTML='<span class="ph">دوس على الحروف تحت</span>';return}
+ slot.innerHTML=S.typed.map(function(i){return '<span class="ch">'+esc(S.letters[i])+'</span>'}).join("");
+}
+function paintOrd(){
+ var nodes=scr.querySelectorAll("#ord .it");
+ for(var i=0;i<nodes.length;i++){
+  var k=parseInt(nodes[i].getAttribute("data-k"),10);
+  var pos=S.pick.indexOf(k);
+  nodes[i].className=pos>=0?"it on":"it";
+  nodes[i].querySelector(".k").textContent=pos>=0?(pos+1):"";
+ }
+ var act=document.getElementById("act");
+ if(act&&!S.answered){
+  act.innerHTML=S.pick.length?'<button class="btn ghost" id="clr">مسح الاختيار</button>':"";
+  var c=document.getElementById("clr");
+  if(c)c.onclick=function(){S.pick=[];paintOrd()};
+ }
+}
+function revealClue(it){
+ if(S.answered)return;
+ if(S.clues>=it.c.length)return;
+ S.clues++;
+ var box=document.getElementById("cluebox");
+ if(box){box.innerHTML=cluesInner(it);bindClue(it)}
+}
+function bindClue(it){
+ var m=document.getElementById("more");
+ if(m)m.onclick=function(){revealClue(it)};
+}
+function bind(it){
+ var os=scr.querySelectorAll(".opt[data-k]");
+ for(var i=0;i<os.length;i++){
+  os[i].onclick=function(){judge(parseInt(this.getAttribute("data-k"),10))};
+ }
+ var sd=scr.querySelectorAll(".side");
+ for(var j=0;j<sd.length;j++){
+  sd[j].onclick=function(){judge(parseInt(this.getAttribute("data-k"),10))};
+ }
+ var tfs=scr.querySelectorAll(".tfbtn");
+ for(var q=0;q<tfs.length;q++){
+  tfs[q].onclick=function(){judge(this.getAttribute("data-v")==="1")};
+ }
+ if(it.t==="whoami")bindClue(it);
+ if(it.t==="order"){
+  var items=scr.querySelectorAll("#ord .it");
+  for(var a=0;a<items.length;a++){
+   items[a].onclick=function(){
+    if(S.answered)return;
+    var k=parseInt(this.getAttribute("data-k"),10);
+    var p=S.pick.indexOf(k);
+    if(p>=0)S.pick.splice(p,1);else S.pick.push(k);
+    paintOrd();
+    if(S.pick.length===it._o.length)judge(S.pick.map(function(x){return it._o[x]}));
+   };
+  }
+  paintOrd();
+ }
+ if(it.t==="scramble"){
+  var tls=scr.querySelectorAll(".tl");
+  for(var b=0;b<tls.length;b++){
+   tls[b].onclick=function(){
+    if(S.answered)return;
+    var k=parseInt(this.getAttribute("data-k"),10);
+    if(S.typed.indexOf(k)>=0)return;
+    S.typed.push(k);
+    this.className="tl used";
+    paintSlot();
+    if(S.typed.length===it.n.length)judge(S.typed.map(function(x){return S.letters[x]}).join(""));
+   };
+  }
+  paintSlot();
+  var act=document.getElementById("act");
+  act.innerHTML='<button class="btn ghost" id="undo">امسح حرف</button>';
+  document.getElementById("undo").onclick=function(){
+   if(S.answered||!S.typed.length)return;
+   var k=S.typed.pop();
+   var t=scr.querySelector('.tl[data-k="'+k+'"]');
+   if(t)t.className="tl";
+   paintSlot();
+  };
+ }
+}
+function markChoice(it,val,ok){
+ if(it.t==="hl"){
+  var sd=scr.querySelectorAll(".side");
+  for(var i=0;i<sd.length;i++){
+   if(i===it.a)sd[i].classList.add("ok");
+   else if(i===val)sd[i].classList.add("no");
+  }
+  return;
+ }
+ if(it.t==="tf"){
+  var tb=scr.querySelectorAll(".tfbtn");
+  var ci=it.a?0:1,vi=(val===true?0:val===false?1:-1);
+  for(var i=0;i<tb.length;i++){
+   if(i===ci)tb[i].classList.add("ok");
+   else if(i===vi)tb[i].classList.add("no");
+  }
+  return;
+ }
+ var os=scr.querySelectorAll(".opt[data-k]");
+ for(var i=0;i<os.length;i++){
+  var k=parseInt(os[i].getAttribute("data-k"),10);
+  if(k===it._a)os[i].classList.add("ok");
+  else if(k===val)os[i].classList.add("no");
+ }
+}
+window.__x10={drill:startDrill,champ:startChamp,st:function(){return S}};
+})();
+
+</script>
+</body>
+</html>
