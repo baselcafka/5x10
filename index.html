@@ -338,6 +338,40 @@ body.light .lvcell.done b{color:#2f6b1a}
 body.light .dcard.rem{background:#fffaf0;border-color:#e0b95a}
 body.light .dcard.rem .dc-btn{background:#f0b429;color:#2a1f04}
 body.light .stars3 i{color:#dbe8dd}
+
+/* ---- v8 ---- */
+.sstrip{display:flex;gap:5px;margin-top:9px}
+.sday{flex:1;text-align:center;font-size:11px;font-weight:800;color:#5d7a66;background:#0b1a12;
+border:1px solid #1a3424;border-radius:8px;padding:5px 0;line-height:1}
+.sday.on{color:#07130d;background:#c8f169;border-color:#c8f169}
+.sday.td{border-color:#4a8a5e;box-shadow:0 0 0 1px #4a8a5e inset}
+.alist{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;max-height:58vh;overflow:auto}
+.arow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0d2016;
+border:1px solid #1a3424;border-radius:12px;padding:11px 12px;cursor:pointer}
+.arow:active{background:#173425}
+.arow b{font-size:14.5px;font-weight:800;color:#eef5ee}
+.arow.now{border-color:#4a8a5e;background:#12301f}
+.arow.off{opacity:.4;cursor:default}
+.atoday{font-size:10.5px;font-weight:800;color:#c8f169;margin-inline-start:6px}
+.alock{font-size:12px;color:#7f9c88;font-weight:700;white-space:nowrap}
+.ascore{font-size:13px;font-weight:800;color:#c8f169;font-variant-numeric:tabular-nums;white-space:nowrap}
+.aplay{font-size:12.5px;font-weight:800;color:#ffd166;background:#241f10;border:1px solid #5a4a1e;
+border-radius:99px;padding:4px 12px;white-space:nowrap}
+.codebox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;font-weight:700;color:#c8f169;
+background:#08170f;border:1px dashed #3f7d55;border-radius:12px;padding:12px;text-align:center;
+letter-spacing:.4px;word-break:break-all;direction:ltr;margin-top:8px}
+textarea.codebox{width:100%;box-sizing:border-box;text-align:left;font-size:11.5px;line-height:1.6;
+resize:vertical;color:#d8ecd9;direction:ltr}
+.rq{display:block;width:100%;margin-top:12px;font:inherit;font-size:11.5px;font-weight:700;color:#6d8a76;
+background:transparent;border:1px dashed #1f3a28;border-radius:10px;padding:8px;cursor:pointer}
+.rq:active{color:#ffd166;border-color:#5a4a1e}
+body.light .arow{background:#fff;border-color:#dbe8dd}
+body.light .arow b{color:#24402e}
+body.light .arow.now{background:#eef7e6;border-color:#8cc46e}
+body.light .sday{background:#f2f7f3;border-color:#dbe8dd;color:#7d9a86}
+body.light .sday.on{background:#8cc46e;border-color:#8cc46e;color:#0b1a12}
+body.light .codebox{background:#f7fbf8;color:#2f6b1a;border-color:#8cc46e}
+body.light textarea.codebox{color:#24402e}
 </style>
 </head>
 <body>
@@ -742,8 +776,12 @@ function streakNow(){
  else if(last!==today&&last!==shiftKey(today,-1))st=0;
  return st;
 }
-function commitDaily(res){
- var today=dateKey(),last=LSget('dlast',null),st=LSget('dstreak',0);
+function commitDaily(res,dayKey){
+ var today=dayKey||dateKey(),last=LSget('dlast',null),st=LSget('dstreak',0);
+ if(dayKey&&dayKey!==dateKey()){        /* archive day: save it, don't touch the streak */
+  LSset('d.'+today,res);
+  return st;
+ }
  if(last!==today){st=(last===shiftKey(today,-1))?st+1:1}
  LSset('dstreak',st);LSset('dlast',today);
  if(st>LSget('dbest',0))LSset('dbest',st);
@@ -900,7 +938,10 @@ function howto(){
  '<div class="card"><b>15. الوضع النهاري والتثبيت</b><div class="mut">زر 🌙 فوق بيقلب اللعبة لوضع نهاري فاتح. وزر التثبيت بيحط اللعبة على شاشة موبايلك وتشتغل من غير نت.</div></div>'+
  '<div class="card"><b>16. تصنيف ومستويات</b><div class="mut">«تصنيف» بيخليك تلعب بطولة واحدة بس. «المستويات» 30 مستوى ورا بعض، كل واحد 10 أسئلة، وبتاخد عليه نجوم لحد 3.</div></div>'+
  '<div class="card"><b>المصادر</b><div class="mut">النهائيات والبطولات القديمة اتجمعت من قوايم ويكيبيديا: نهائيات كأس العالم، نهائيات أمم أفريقيا، نهائيات أبطال أوروبا، نهائيات اليورو، نهائيات كوبا أمريكا، نهائيات الدوري الأوروبي، وأبطال إنجلترا وإسبانيا. والدوري المصري من نتايج المواسم اللي فاتت.</div></div>'+
- '<div class="card"><b>17. وضع 20 ثانية</b><div class="mut">15 سؤال، كل واحد ليه 20 ثانية بالظبط. أسرع وضع في اللعبة.</div></div>'+
+ '<div class="card"><b>18. سلسلة وأرشيف</b><div class="mut">السلسلة هي كام يوم ورا بعض لعبت فيهم التحدي اليومي. وفي «أرشيف التحدي» تلعب أي يوم فاتك، والأيام اللي جاية مقفولة.</div></div>'+
+ '<div class="card"><b>19. تحدي الأسبوع مع صاحبك</b><div class="mut">10 أسئلة ثابتة للأسبوع. تلعب وتطلعلك كود قصير تبعته لصاحبك على واتساب، وهو يبعتلك كوده، وانت تلزقه وتشوف مين كسب.</div></div>'+
+ '<div class="card"><b>20. نسخة احتياطية</b><div class="mut">كود فيه كل تقدمك. احفظه، ولو غيّرت الموبايل الصقه وهترجع تاني.</div></div>'+
+    '<div class="card"><b>17. وضع 20 ثانية</b><div class="mut">15 سؤال، كل واحد ليه 20 ثانية بالظبط. أسرع وضع في اللعبة.</div></div>'+
  '<button class="btn" id="bk2">رجع</button>');
  document.getElementById('bk').onclick=home;document.getElementById('bk2').onclick=home;
 }
@@ -990,12 +1031,13 @@ function startEgypt(){
  S=fresh({mode:'egypt',qs:qs,items:qs.slice(0,10)});
  roundIntro();
 }
-function startDaily(){
+function startDaily(day,arch){
  stopTimer();
- var key=dateKey();
+ var key=day||dateKey();
  if(dailyRes(key)){showDailyResult(key);return}
  var items=dailySet(key);
  S=fresh({mode:'daily',qs:items,items:items});
+ S.dayKey=key;S.arch=arch?1:0;
  nextQ();
 }
 function egyptIntro(){
@@ -1075,6 +1117,7 @@ function hudPlay(){
   S.mode==='cat'?S.catName:
   S.mode==='level'?('مستوى '+S.level):
   S.mode==='quick'?'20 ثانية':
+  S.mode==='week'?'تحدي الأسبوع':
   S.mode==='sixty'?'60 ثانية':TYPES[S.type][0];
  var mid=S.t60?('<div class="pill"><i>صح</i>'+S.right+'</div>'):('<div class="pill"><i>'+(S.i+1)+'/'+S.items.length+'</i></div>');
  setHud(logo()+'<div class="sp"></div><div class="pill">'+label+'</div>'+mid+
@@ -1179,7 +1222,7 @@ function timeUp(){
  if(S.t60){endSixty();return}
  if(S.mode==='cat'||S.mode==='level'||S.mode==='quick'){
   S.wrong++;S.streak=0;S.marks.push(0);S.dots.push(0);
-  markChoice(it,null,false);addStat(it.t,0);
+  markChoice(it,null,false);addStat(it.t,0,it.cat);
   SFX.tup();vib([80,40,80]);
   var fbq=document.getElementById('fb');
   if(fbq)fbq.innerHTML='<div class="fb no"><b>⏱️ خلص الوقت</b><div class="ans">الإجابة: '+esc(label(it))+'</div>'+
@@ -1204,7 +1247,7 @@ function timeUp(){
   S.wrong++;S.streak=0;S.marks.push(0);S.dots.push(0);
   markChoice(it,null,false);
   SFX.tup();vib([80,40,80]);
-  addStat(it.t,0);
+  addStat(it.t,0,it.cat);
   var fb2=document.getElementById('fb');
   if(fb2)fb2.innerHTML='<div class="fb no"><b>⏱️ خلص الوقت</b><div class="ans">الإجابة: '+esc(label(it))+'</div>'+
    (it.f?('<div class="why"><b>ليه؟</b>'+esc(it.f)+'</div>'):'')+'</div>';
@@ -1265,8 +1308,11 @@ function render(){
   '<div class="tbar"><div class="tfill" id="tfill"></div></div>'+
   '<div class="tag"><span class="em">'+TYPES[it.t][2]+'</span> '+TYPES[it.t][0]+'<span class="dv">'+dots(it.d||2)+'</span></div>'+
   puRow()+
-  bodyFor(it)+'<div id="fb"></div><div id="act"></div></div>';
+  bodyFor(it)+'<div id="fb"></div><div id="act"></div>'+
+  '<button class="rq" id="rq">السؤال ده فيه غلط؟</button></div>';
  bind(it);bindPU();
+ var rq=document.getElementById('rq');
+ if(rq)rq.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();reportQ(S.cur)};
  if(S.t60){
   drawBar();
   if(!tId)tId=setInterval(tick,100);
@@ -1439,7 +1485,7 @@ function judge(val){
  else{S.streak=0;S.wrong++}
  S.dots.push(ok?1:0);S.marks.push(ok?1:0);
  onAnswer(ok);
- addStat(it.t,ok);
+ addStat(it.t,ok,it.cat);
  if(S.mode==='cup'&&ok)S.stageRight=(S.stageRight||0)+1;
  if(S.mode==='review'){if(ok)markRight(it);else markWrong(it)}
  else if(!ok)markWrong(it);
@@ -1483,6 +1529,7 @@ function endRound(){
  if(S.mode==='review'||S.mode==='mine')return finalScreen();
  if(S.mode==='cat'||S.mode==='quick')return finalScreen();
  if(S.mode==='level')return levelResult();
+ if(S.mode==='week')return duelResult();
  if(S.mode==='egypt'){if(S.round>=EGROUNDS.length-1)return finalScreen();S.round++;return roundIntro();}
  if(S.round>=CFG.rounds-1)return finalScreen();
  S.round++;
@@ -1612,7 +1659,7 @@ function endSixty(){
 function dailyFinish(){
  stopTimer();
  var res={s:S.score,r:S.right,t:S.items.length,m:S.marks.slice(0),x:S.maxAcc||0};
- var st=commitDaily(res);
+ var st=commitDaily(res,S.dayKey);
  saveBest();onRunEnd();
  LSset('best',Math.max(LSget('best',0),S.score));
  LSset('bstreak',Math.max(LSget('bstreak',0),S.bestStreak));
@@ -1625,12 +1672,13 @@ function dailyFinish(){
  screen('<div class="mid" style="margin-top:8px"><div style="font-size:42px;line-height:1.1"><span class="em">🔥</span></div>'+
   '<div class="stars">'+st2+'</div><div class="h1">'+msg+'</div>'+
   '<div class="big">'+S.score+'</div><div class="mut">من '+max+' نقطة · '+S.right+'/'+S.items.length+' صح</div>'+
-  '<div class="mut" style="margin-top:8px">سلسلة '+st+' يوم — ارجع بكرة تكمّلها</div></div>'+
+   '<div class="mut" style="margin-top:8px">'+(S.arch?'ده يوم من الأرشيف — مش بيتحسب على سلسلتك':'سلسلة '+st+' يوم — ارجع بكرة تكمّلها')+'</div>'+
+   (S.arch?'':'<div class="card" style="margin-top:12px">'+streakLine()+'</div>')+'</div>'+
   '<div class="card" style="margin-top:14px">'+
    '<div class="kv"><span>صح</span><b>'+S.right+'</b></div>'+
    '<div class="kv"><span>غلط</span><b>'+S.wrong+'</b></div>'+
    '<div class="kv"><span>أطول سلسلة أيام</span><b>'+LSget('dbest',st)+'</b></div>'+
-   '<div class="kv"><span>تحدي النهاردة</span><b>'+dateKey()+'</b></div></div>'+
+   '<div class="kv"><span>'+(S.arch?'اليوم اللي لعبته':'تحدي النهاردة')+'</span><b>'+(S.dayKey||dateKey())+'</b></div></div>'+
   '<div class="h2" style="margin:6px 0 8px">كارت النتيجة</div>'+
   '<div class="nmlab">اسمك على الكارت</div><input class="nmin" id="nm" maxlength="18" value="'+esc(myName())+'" aria-label="اسمك على الكارت">'+
   cardBlock()+
@@ -1663,6 +1711,8 @@ function showDailyResult(key){
 /* ---------- prep / marking ---------- */
 function prep(src){
  var it={};for(var k in src)it[k]=src[k];
+ it._id='m'+ITEMS.indexOf(src);
+ if(ITEMS.indexOf(src)<0){var ex=EGITEMS.indexOf(src);if(ex>=0)it._id='e'+ex}
  if(CHOICE[it.t]){
   var idx=it.o.map(function(_,i){return i});
   shuffle(idx);
@@ -1723,6 +1773,10 @@ document.addEventListener('DOMContentLoaded',boot);
 window.__x10={
  cats:catsScreen,cat:startCat,levels:levelsScreen,level:startLevel,quick:startQuick,rem:remScreen,
  lvc:function(){return LVC},remstate:function(){return REM},fire:fireReminder,duerem:remDue,remcard:homeReminderCard,
+ archive:archiveScreen,archdays:archDays,week:duelScreen,startweek:startWeek,weekkey:weekStartKey,
+ code:duelCodeFor,parse:parseDuel,duelmap:duelMap,tally:duelTally,
+ backup:backupScreen,bcode:backupCode,restore:applyBackup,catstats:catMap,cathtml:catStatsHTML,
+ report:function(){return reportText(S.cur)},streak:streakNow,strip:streakStrip,
  theme:function(v){if(v){THEME=v;LSset('theme',v);applyTheme()}return THEME},install:installApp,
  duo:duoIntro,duoleg:runDuoLeg,cup:startCup,review:startReview,mine:startMine,stats:statsScreen,
  myscreen:myScreen,addmy:function(q,o,a){var l=myList();l.push({q:q,o:o,a:a,cat:'أسئلتي'});LSset('mine',l)},
@@ -1886,7 +1940,7 @@ function home(){
  }else{
   dc='<div class="dcard" id="daily"><div class="dc-top"><b>تحدي اليوم</b><span class="dstreak">🔥 '+st+' يوم</span></div>'+
      '<div class="mut">10 أسئلة · نفس الأسئلة لكل الناس النهاردة · محاولة واحدة</div>'+
-     '<div class="dc-btn">ابدأ تحدي '+today.slice(8)+'/'+today.slice(5,7)+'</div></div>';
+     '<div class="dc-btn">ابدأ تحدي '+today.slice(8)+'/'+today.slice(5,7)+'</div>'+streakLine()+'</div>';
  }
  var chb='';
  if(ch){
@@ -1920,15 +1974,19 @@ function home(){
    '<div class="mt" data-m="cats"><span class="ic">🗂️</span>تصنيف<small>العب بطولة واحدة</small></div>'+
    '<div class="mt" data-m="levels"><span class="ic">🎯</span>المستويات<small>30 مستوى · '+lvTotalStars()+'/90 نجمة</small></div>'+
    '<div class="mt" data-m="rem"><span class="ic">⏰</span>تنبيه اللعب<small>'+(REM.on?'شغال '+pad2(remH())+':00':'مقفول')+'</small></div>'+
-  '<div class="mt" data-m="how"><span class="ic">❓</span>إزاي بتتلعب؟<small>القواعد والأنواع</small></div>'+
+  '<div class="mt" data-m="arch"><span class="ic">📅</span>أرشيف التحدي<small>العب أي يوم فاتك</small></div>'+
+   '<div class="mt" data-m="week"><span class="ic">🤝</span>تحدي الأسبوع<small>كود لصاحبك</small></div>'+
+   '<div class="mt" data-m="bak"><span class="ic">💾</span>نسخة احتياطية<small>تقدمك في كود</small></div>'+
   '</div>'+
   '<button class="btn ghost" id="inst" style="margin-top:0">📲 ثبّت اللعبة على الشاشة</button>'+
   '<div class="h2" style="margin:16px 0 8px">أو العب نوع واحد</div>'+
   '<div class="types" id="types">'+g+'</div>'+
+  '<button class="btn ghost" id="howto">إزاي بتتلعب؟</button>'+
   '<div class="foot">الأسئلة كلها عن كورة حقيقية: نتايج وبطولات وتواريخ وأرقام مسجلة.</div>');
  document.getElementById('go').onclick=startChamp;
  document.getElementById('m60').onclick=startSixty;
  document.getElementById('mq20').onclick=startQuick;
+ document.getElementById('howto').onclick=howto;
  document.getElementById('meg').onclick=egyptIntro;
  var mts=document.querySelectorAll('.modes .mt');
  for(i=0;i<mts.length;i++)mts[i].onclick=function(){
@@ -1936,7 +1994,7 @@ function home(){
   if(m==='cup')startCup();else if(m==='duo')duoIntro();else if(m==='review')startReview();
   else if(m==='mine')myScreen();else if(m==='stats')statsScreen();
   else if(m==='cats')catsScreen();else if(m==='levels')levelsScreen();else if(m==='rem')remScreen();
-  else if(m==='how')howto();
+  else if(m==='arch')archiveScreen();else if(m==='week')duelScreen();else if(m==='bak')backupScreen();
   else badgesScreen();
  };
  document.getElementById('inst').onclick=installApp;
@@ -2160,9 +2218,10 @@ function startReview(){
 
 /* ---------- stats ---------- */
 function statsMap(){return LSget('st',{})}
-function addStat(t,ok){
+function addStat(t,ok,cat){
  var m=statsMap(),x=m[t]||{n:0,r:0};
  x.n=x.n+1;if(ok)x.r=x.r+1;m[t]=x;LSset('st',m);
+ if(cat)addCatStat(cat,ok);
 }
 function statsScreen(){
  stopTimer();
@@ -2196,7 +2255,10 @@ function statsScreen(){
   strong+weak+'</div>'+
   (tot?'<div class="h2" style="margin:4px 0 8px">كل تصنيف</div>':'')+
   (tot?rows:'<div class="mut">لسه ما لعبتش. أول ما تبدأ، الإحصائيات هتتكوّن لوحدها.</div>')+
+  catStatsHTML()+
+  '<button class="btn ghost" id="bak">نسخة احتياطية لتقدمك</button>'+
   '<button class="btn ghost" id="bk2">رجع</button>');
+ document.getElementById('bak').onclick=backupScreen;
  document.getElementById('bk').onclick=home;document.getElementById('bk2').onclick=home;
 }
 
@@ -2489,6 +2551,321 @@ function homeReminderCard(){
  if(now.getHours()<(remH()))return '';
  return '<div class="dcard rem" id="remcard"><div class="dc-top"><b>لسه ما لعبتش تحدي النهاردة</b><span class="dstreak">⏰ '+pad2(remH())+':00</span></div>'+
   '<div class="mut">محاولة واحدة في اليوم — خدها قبل ما اليوم يخلص.</div><div class="dc-btn">ابدأ تحدي النهاردة</div></div>';
+}
+
+/* ================= v8: streak, archive, week duel, cup stats, backup, report ================= */
+
+/* ---------- 1. streak: the last seven days, at a glance ---------- */
+var WDAYS=['الأحد','الاتنين','الثلاثا','الأربع','الخميس','الجمعة','السبت'];
+function streakStrip(){
+ var h='',today=dateKey(),i,k;
+ for(i=6;i>=0;i--){
+  k=shiftKey(today,-i);
+  var done=!!dailyRes(k);
+  h+='<span class="sday'+(done?' on':'')+(i===0?' td':'')+'" title="'+k+'">'+(done?'✓':(i===0?'•':'·'))+'</span>';
+ }
+ return '<div class="sstrip">'+h+'</div>';
+}
+function streakLine(){
+ var st=streakNow(),best=LSget('dbest',0);
+ return '<div class="mut" style="margin-top:6px">سلسلة <b style="color:#ffd166">'+st+'</b> يوم · أطول سلسلة '+best+'</div>'+streakStrip();
+}
+
+/* ---------- 2. archive: any day from the first day up to today ---------- */
+var ARCH0='2026-12-08',ARCHN=60;
+function archDays(){
+ var out=[],k=ARCH0,last=shiftKey(ARCH0,ARCHN-1),today=dateKey();
+ var end=today>last?today:last;
+ for(var i=0;i<2000;i++){out.push(k);if(k===end)break;k=shiftKey(k,1)}
+ return out;
+}
+function archLabel(k){
+ var p=k.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);
+ return WDAYS[d.getDay()]+' '+p[2]+'/'+p[1];
+}
+function archiveScreen(){
+ stopTimer();
+ var days=archDays(),today=dateKey(),rows='',i,played=0;
+ var order=[],past=[],future=[];
+ for(i=0;i<days.length;i++){
+  if(days[i]<today)past.push(days[i]);else if(days[i]>today)future.push(days[i]);
+ }
+ past.sort().reverse();
+ order=[today].concat(past,future);
+ for(i=0;i<order.length;i++){
+  var k=order[i],future2=k>today,res=dailyRes(k),isToday=(k===today);
+  var future=future2;
+  if(res)played++;
+  var right='';
+  if(future)right='<span class="alock">🔒 لسه</span>';
+  else if(res)right='<span class="ascore">'+res.s+' نقطة</span>';
+  else right='<span class="aplay">العب</span>';
+  rows+='<div class="arow'+(future?' off':'')+(isToday?' now':'')+'" data-k="'+k+'" data-f="'+(future?1:0)+'">'+
+   '<div><b>'+archLabel(k)+'</b>'+(isToday?'<small class="atoday">النهاردة</small>':'')+'</div>'+right+'</div>';
+ }
+ setHud(logo()+'<div class="sp"></div><div class="pill"><i>لعبت</i>'+played+'/'+Math.min(days.length,ARCHN)+'</div><button class="ico" id="bk">✕</button>');
+ screen('<div class="h1">أرشيف التحدي</div>'+
+  '<div class="mut" style="margin-bottom:12px">أي يوم فاتك تقدر تلعبه. كل يوم له ١٠ أسئلة ثابتة، ونفس الأسئلة على أي موبايل. الأيام اللي جاية مقفولة.</div>'+
+  '<div class="alist">'+rows+'</div>'+
+  '<button class="btn ghost" id="bk2">رجع</button>');
+ document.getElementById('bk').onclick=home;document.getElementById('bk2').onclick=home;
+ var rs=document.querySelectorAll('.arow');
+ for(i=0;i<rs.length;i++)rs[i].onclick=function(){
+  if(this.getAttribute('data-f')==='1'){toast('اليوم ده لسه مجاش');return}
+  var k=this.getAttribute('data-k');
+  if(dailyRes(k)){showDailyResult(k);return}
+  startDaily(k,1);
+ };
+}
+
+/* ---------- 3. week duel: one code, sent on WhatsApp ---------- */
+function weekStartKey(){
+ var d=new Date(),back=(d.getDay()+1)%7;
+ return dateKey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-back));
+}
+function weekSet(){return seededPick(10,'5x10|w1|'+weekStartKey())}
+function chkOf(s){return (h32('k10|'+s)%1296).toString(36).toUpperCase()}
+function duelCodeFor(s,r){
+ var w=weekStartKey().replace(/-/g,'');
+ var body=w+'.'+s+'.'+r;
+ return '5X10W.'+body+'.'+chkOf(body);
+}
+function parseDuel(txt){
+ var t=String(txt||'').toUpperCase().replace(/[^0-9A-Z.]/g,'');
+ t=t.replace(/^5X10W\.?/,'');
+ var p=t.split('.').filter(function(x){return x!==''});
+ if(p.length<3)return null;
+ var w=p[0],s=parseInt(p[1],10),r=parseInt(p[2],10),c=p[3]||'';
+ if(!/^[0-9]{8}$/.test(w)||isNaN(s)||isNaN(r)||s<0||s>999||r<0||r>10)return null;
+ if(c&&c!==chkOf(w+'.'+s+'.'+r))return null;
+ return {week:w,s:s,r:r};
+}
+function duelMap(){return LSget('duel',{})}
+function duelTally(){
+ var m=duelMap(),w=0,l=0,d=0,k;
+ for(k in m){var e=m[k];if(!e.theirs||!e.mine)continue;
+  if(e.mine.s>e.theirs.s)w++;else if(e.mine.s<e.theirs.s)l++;else d++}
+ return {w:w,l:l,d:d};
+}
+function weekLabel(w8){
+ var y=w8.slice(0,4),m=w8.slice(4,6),d=w8.slice(6,8);
+ var a=new Date(+y,+m-1,+d),b=new Date(+y,+m-1,+d+6);
+ return pad2(a.getDate())+'/'+pad2(a.getMonth()+1)+' — '+pad2(b.getDate())+'/'+pad2(b.getMonth()+1);
+}
+function startWeek(){
+ stopTimer();
+ var qs=weekSet();
+ S=fresh({mode:'week',qs:qs,items:qs});
+ nextQ();
+}
+function duelResult(){
+ stopTimer();
+ saveBest();onRunEnd();
+ SFX.end();vib([20,60,20,60,20]);
+ var code=duelCodeFor(S.score,S.right);
+ var m=duelMap(),wk=weekStartKey();
+ m[wk]=m[wk]||{};m[wk].mine={s:S.score,r:S.right};
+ LSset('duel',m);
+ setHud(logo()+'<div class="sp"></div><div class="pill"><i>تحدي الأسبوع</i>'+S.score+'</div>'+soundBtn());
+ screen('<div class="mid" style="margin-top:10px"><div class="h1">تحدي الأسبوع خلص</div>'+
+  '<div class="big">'+S.score+'</div><div class="mut">'+S.right+' من '+S.items.length+' صح · أسبوع '+weekLabel(wk.replace(/-/g,''))+'</div></div>'+
+  '<div class="card" style="margin-top:14px"><b>الكود بتاعك</b>'+
+   '<div class="mut" style="margin:6px 0 8px">ابعت الكود ده لصاحبك على واتساب. هو يلعب نفس الأسئلة ويبعتلك كوده، وانت تلزق كوده هنا وتشوف مين كسب.</div>'+
+   '<div class="codebox" id="cbox">'+code+'</div></div>'+
+  '<button class="btn" id="cp">انسخ الكود</button>'+
+  '<button class="btn ghost" id="sh">ابعته على واتساب</button>'+
+  '<button class="btn ghost" id="duel">قارن بكود صاحبك</button>'+
+  '<button class="btn ghost" id="menu">القائمة</button>');
+ document.getElementById('cp').onclick=function(){copyText(code);toast('الكود اتنسخ')};
+ document.getElementById('sh').onclick=function(){shareText(code)};
+ document.getElementById('duel').onclick=duelScreen;
+ document.getElementById('menu').onclick=home;
+ document.getElementById('snd').onclick=toggleSound;
+}
+function shareText(t){
+ try{
+  if(navigator.share){navigator.share({text:t}).catch(function(){});return}
+ }catch(e){}
+ copyText(t);toast('الكود اتنسخ — الصقه في واتساب');
+}
+function duelScreen(){
+ stopTimer();
+ var m=duelMap(),wk=weekStartKey(),mine=m[wk]&&m[wk].mine,theirs=m[wk]&&m[wk].theirs;
+ var t=duelTally();
+ var mineBox=mine?('<div class="codebox">'+duelCodeFor(mine.s,mine.r)+'</div><button class="btn ghost" id="cp">انسخ الكود</button>'):'';
+ var cmp='';
+ if(mine&&theirs){
+  var win=mine.s>theirs.s,draw=mine.s===theirs.s;
+  cmp='<div class="card" style="margin-top:12px"><b>'+(draw?'تعادل':(win?'كسبت':'صاحبك كسب'))+'</b>'+
+   '<div class="kv"><span>انت</span><b>'+mine.s+'</b></div>'+
+   '<div class="kv"><span>صاحبك</span><b>'+theirs.s+'</b></div></div>';
+ }
+ var hist='',ks=[],i;
+ for(var k in m)ks.push(k);
+ ks.sort().reverse();
+ for(i=0;i<ks.length&&i<6;i++){
+  var e=m[ks[i]];if(!e.mine)continue;
+  hist+='<div class="kv"><span>أسبوع '+weekLabel(ks[i].replace(/-/g,''))+'</span><b>'+
+   e.mine.s+(e.theirs?(' — '+e.theirs.s):' — ') +'</b></div>';
+ }
+ setHud(logo()+'<div class="sp"></div><div class="pill"><i>فوز</i>'+t.w+' · خسارة '+t.l+'</div><button class="ico" id="bk">✕</button>');
+ screen('<div class="h1">تحدي الأسبوع</div>'+
+  '<div class="mut" style="margin-bottom:10px">10 أسئلة ثابتة للأسبوع كله. انت وصاحبك بتلعبوا نفس الأسئلة، والكود هو اللي بيقول مين كسب.</div>'+
+  (mine?'<div class="card"><b>كودك للأسبوع ده</b>'+mineBox+'</div>':'<button class="btn" id="play">العب تحدي الأسبوع</button>')+
+  '<div class="nmlab" style="margin-top:12px">كود صاحبك</div>'+
+  '<input class="nmin" id="fcode" placeholder="5X10W.20261205.240.9.XX" autocapitalize="characters" spellcheck="false">'+
+  '<button class="btn" id="cmpbtn">قارن</button>'+
+  cmp+
+  (hist?'<div class="h2" style="margin:14px 0 6px">الأسابيع اللي فاتت</div><div class="card">'+hist+'</div>':'')+
+  '<button class="btn ghost" id="bk2">رجع</button>');
+ document.getElementById('bk').onclick=home;document.getElementById('bk2').onclick=home;
+ if(document.getElementById('play'))document.getElementById('play').onclick=startWeek;
+ if(document.getElementById('cp'))document.getElementById('cp').onclick=function(){copyText(duelCodeFor(mine.s,mine.r));toast('الكود اتنسخ')};
+ document.getElementById('cmpbtn').onclick=function(){
+  var v=document.getElementById('fcode').value;
+  var p=parseDuel(v);
+  if(!p){toast('الكود مش مفهوم — اتأكد إنك نسخته كله');return}
+  if(!mine){toast('العب تحدي الأسبوع الأول عشان تقارن');return}
+  var mm=duelMap();
+  mm[wk]=mm[wk]||{};
+  mm[wk].theirs={s:p.s,r:p.r,week:p.week};
+  LSset('duel',mm);
+  duelScreen();
+ };
+}
+
+/* ---------- 4. per-cup stats ---------- */
+function catMap(){return LSget('cs',{})}
+function addCatStat(cat,ok){
+ if(!cat)return;
+ var c=catMap(),x=c[cat]||{n:0,r:0};
+ x.n=x.n+1;if(ok)x.r=x.r+1;c[cat]=x;LSset('cs',c);
+}
+function catStatsHTML(){
+ var c=catMap(),ks=[],i,tot=0;
+ for(var k in c)if(c[k]&&c[k].n)ks.push(k);
+ if(!ks.length)return '';
+ ks.sort(function(a,b){return c[b].n-c[a].n});
+ var rows='';
+ for(i=0;i<ks.length;i++){
+  var x=c[ks[i]],p=Math.round(100*x.r/x.n);tot+=x.n;
+  rows+='<div class="strow"><div class="sttop"><span>'+esc(ks[i])+'</span><b>'+p+'%</b></div>'+
+   '<div class="stbar"><i style="width:'+p+'%"></i></div>'+
+   '<div class="sm2">'+x.n+' سؤال · '+x.r+' صح</div></div>';
+ }
+ var best=null,worst=null;
+ for(i=0;i<ks.length;i++){
+  var y=c[ks[i]];if(y.n<8)continue;
+  var q=100*y.r/y.n;
+  if(!best||q>best.p)best={k:ks[i],p:q};
+  if(!worst||q<worst.p)worst={k:ks[i],p:q};
+ }
+ var hi='';
+ if(best)hi+='<div class="kv"><span>أقوى بطولة</span><b>'+esc(best.k)+' '+Math.round(best.p)+'%</b></div>';
+ if(worst&&(!best||worst.k!==best.k))hi+='<div class="kv"><span>أضعف بطولة</span><b>'+esc(worst.k)+' '+Math.round(worst.p)+'%</b></div>';
+ return '<div class="h2" style="margin:16px 0 8px">كل بطولة</div>'+
+  '<div class="card">'+hi+'<div class="mut" style="margin-top:6px">'+tot+' إجابة في البطولات</div></div>'+rows;
+}
+
+/* ---------- 5. backup code ---------- */
+var BKEYS=['best','bstreak','dstreak','dbest','dlast','lvc','ach','st','cs','mine','theme','rem','name','nq'];
+function b64enc(s){return btoa(unescape(encodeURIComponent(s))).replace(/=+$/,'')}
+function b64dec(s){
+ s=String(s).replace(/\s+/g,'');
+ while(s.length%4)s+='=';
+ return decodeURIComponent(escape(atob(s)));
+}
+function backupCode(){
+ var o={v:1,k:{},d:{}},i;
+ for(i=0;i<BKEYS.length;i++){
+  var v=LSget(BKEYS[i],null);
+  if(v!==null)o.k[BKEYS[i]]=v;
+ }
+ var dl=LSget('wrong',null);
+ if(dl&&dl.length>400)dl=dl.slice(-400);
+ if(dl)o.k.wrong=dl;
+ for(i=0;i<localStorage.length;i++){
+  var kk=localStorage.key(i);
+  if(kk&&kk.indexOf('x10v2.d.')===0){
+   try{o.d[kk.slice(8)]=JSON.parse(localStorage.getItem(kk))}catch(e){}
+  }
+ }
+ return '5X10B1.'+b64enc(JSON.stringify(o));
+}
+function applyBackup(txt){
+ var t=String(txt||'').replace(/\s+/g,'');
+ t=t.replace(/^5X10B1\.?/i,'');
+ var o;
+ try{o=JSON.parse(b64dec(t))}catch(e){return 'الكود مش مقروء'}
+ if(!o||o.v!==1||!o.k)return 'الكود مش من اللعبة دي';
+ var i;
+ for(i=0;i<BKEYS.length;i++){
+  if(o.k[BKEYS[i]]!==undefined)LSset(BKEYS[i],o.k[BKEYS[i]]);
+ }
+ if(o.k.wrong!==undefined)LSset('wrong',o.k.wrong);
+ for(var d in o.d)LSset('d.'+d,o.d[d]);
+ return '';
+}
+function backupScreen(){
+ stopTimer();
+ var code=backupCode(),n=code.length;
+ setHud(logo()+'<div class="sp"></div><button class="ico" id="bk">✕</button>');
+ screen('<div class="h1">نسخة احتياطية</div>'+
+  '<div class="mut" style="margin-bottom:10px">الكود ده فيه كل تقدمك: المستويات والنجوم، السلسلة، الشارات، إحصائياتك، ونتايج التحدي اليومي. احفظه في مكان، أو ابعته لنفسك على واتساب. لو غيّرت الموبايل، الصقه هنا وكل حاجة ترجع.</div>'+
+  '<div class="nmlab">كودك ('+n+' حرف)</div>'+
+  '<textarea class="codebox ta" id="bcode" readonly rows="5">'+esc(code)+'</textarea>'+
+  '<button class="btn" id="cp">انسخ الكود</button>'+
+  '<button class="btn ghost" id="sh">ابعته على واتساب</button>'+
+  '<div class="h2" style="margin:16px 0 8px">استرجاع</div>'+
+  '<div class="mut" style="margin-bottom:8px">الصق كود قديم هنا. الكود الجديد بيستبدل اللي على الجهاز.</div>'+
+  '<textarea class="codebox ta" id="bincode" rows="4" placeholder="5X10B1...." spellcheck="false"></textarea>'+
+  '<button class="btn ghost" id="restore">استرجع التقدم</button>'+
+  '<button class="btn ghost" id="bk2">رجع</button>');
+ document.getElementById('bk').onclick=home;document.getElementById('bk2').onclick=home;
+ document.getElementById('cp').onclick=function(){copyText(code);toast('الكود اتنسخ')};
+ document.getElementById('sh').onclick=function(){shareText(code)};
+ document.getElementById('restore').onclick=function(){
+  var v=document.getElementById('bincode').value;
+  if(!v||v.length<10){toast('الصق الكود الأول');return}
+  var err=applyBackup(v);
+  if(err){toast(err);return}
+  toast('التقدم رجع');
+  setTimeout(home,400);
+ };
+}
+
+/* ---------- 6. report a wrong question: text only, nothing is sent ---------- */
+function optLabel(v){return Array.isArray(v)?(v[1]||flagName(v[0])):v}
+function reportText(it){
+ if(!it)return '';
+ var o=[],i;
+ if(it._o)for(i=0;i<it._o.length;i++)o.push((i+1)+') '+optLabel(it._o[i]));
+ var L=[];
+ L.push('سؤال فيه غلط في 5×10');
+ L.push('المعرف: '+(it._id||'—'));
+ L.push('النوع: '+((TYPES[it.t]&&TYPES[it.t][0])||it.t));
+ L.push('التصنيف: '+(it.cat||'من غير تصنيف'));
+ L.push('السؤال: '+qline(it));
+ if(o.length)L.push('الاختيارات: '+o.join(' | '));
+ L.push('اللعبة شايفاها صح: '+label(it));
+ if(it.f)L.push('الشرح اللي في اللعبة: '+it.f);
+ L.push('الصح في رأيي: ');
+ return L.join('\n');
+}
+function reportQ(it){
+ var txt=reportText(it);
+ var ov=document.createElement('div');ov.className='ovl';
+ ov.innerHTML='<div class="ovl-in"><div class="h2" style="text-align:center">السؤال ده فيه غلط؟</div>'+
+  '<div class="mut" style="margin-bottom:8px">دي رسالة جاهزة فيها السؤال والتصنيف والمعرف. انسخها وابعتها، واكتب تحت «الصح في رأيي» إيه اللي انت شايفه.</div>'+
+  '<textarea class="codebox ta" id="rpt" rows="8">'+esc(txt)+'</textarea>'+
+  '<button class="btn" id="rcp" style="margin-top:10px">انسخ الرسالة</button>'+
+  '<button class="btn ghost" id="rsh">ابعتها على واتساب</button>'+
+  '<button class="btn ghost" id="rno">قفل</button></div>';
+ document.body.appendChild(ov);
+ var close=function(){if(ov.parentNode)ov.parentNode.removeChild(ov)};
+ document.getElementById('rcp').onclick=function(){copyText(txt);toast('الرسالة اتنسخت')};
+ document.getElementById('rsh').onclick=function(){shareText(txt)};
+ document.getElementById('rno').onclick=close;
 }
 
 </script>
