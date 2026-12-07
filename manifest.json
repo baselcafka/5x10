@@ -1,7 +1,7 @@
 {
   "name": "5×10 — تحدي الكورة",
   "short_name": "5×10",
-  "description": "أسئلة كورة بالمصري: بطولات، تحدي يومي، كأس، ووضع الدوري المصري.",
+  "description": "أسئلة كورة بالمصري: 5000+ سؤال، تصنيف لكل بطولة، 30 مستوى، تحدي يومي، وضع 20 ثانية، وكأس.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -11,7 +11,17 @@
   "background_color": "#07130d",
   "theme_color": "#07130d",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
