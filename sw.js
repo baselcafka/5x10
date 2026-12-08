@@ -1,5 +1,5 @@
 /* 5x10 offline shell: caches the game itself, nothing else. */
-var CACHE = 'x10-v16';
+var CACHE = 'x10-v19';
 var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
